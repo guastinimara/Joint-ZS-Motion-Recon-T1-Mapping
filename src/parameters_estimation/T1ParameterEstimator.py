@@ -25,17 +25,22 @@ class T1ParameterEstimator:
         Args:
             kdata: KData to read sampling times, echo spacing (TR) and nominal flip angle from.
             sampling_time, repetition_time, nominal_flip_angle: used when kdata is None.
+                sampling_time is used as given: 0 must be the first readout after the inversion.
             device: torch device (when kdata is None).
             opt_type: 'lbfgs' or 'adam'.
-            tau: delay after the inversion pulse, added to the sampling times.
+            tau: delay between the inversion pulse and the first readout, passed to the model as
+                delay_after_preparation (not added to the sampling times).
         """
         if kdata is not None:
             self.device = kdata.data.device
             if kdata.header.echo_spacing is None:
                 raise ValueError('Echo spacing needs to be defined in kdata.')
-            self.sampling_time = torch.mean(kdata.header.acq_info.acquisition_time_stamp[:, 0, :, 0].to(torch.float32), dim=-1)
+            # Time 0 is the first readout after the inversion (as in the mrpro T1 notebook):
+            # subtract the earliest time stamp first, then average over the lines of each dynamic,
+            # so each dynamic gets the time of its window centre.
+            time_stamps = kdata.header.acq_info.acquisition_time_stamp[:, 0, :, 0].to(torch.float32)
+            self.sampling_time = (time_stamps - time_stamps.min()).mean(-1)
             self.sampling_time = self.sampling_time.mean(-1)
-            self.sampling_time = self.sampling_time - self.sampling_time[0]
             self.sampling_time = self.sampling_time.squeeze().to(self.device)
             self.repetition_time = kdata.header.echo_spacing[0]
             self.nominal_flip_angle = float(kdata.header.fa[0])
@@ -44,13 +49,12 @@ class T1ParameterEstimator:
             self.device = device
             if sampling_time is None or repetition_time is None or nominal_flip_angle is None:
                 raise ValueError('If kdata is not provided, sampling_time, repetition_time and nominal_flip_angle must be provided.')
-            self.sampling_time = sampling_time - sampling_time[0]
-            self.sampling_time = self.sampling_time.to(torch.float32).to(self.device)
+            # Used as given (no shift to the first dynamic): time 0 is the first readout after the inversion.
+            self.sampling_time = torch.as_tensor(sampling_time).to(torch.float32).to(self.device)
             self.repetition_time = repetition_time
             self.nominal_flip_angle = nominal_flip_angle
         
         self.tau = tau
-        self.sampling_time += self.tau
         
         # print('=' * 50)
         # print('Sampling time:', self.sampling_time)
