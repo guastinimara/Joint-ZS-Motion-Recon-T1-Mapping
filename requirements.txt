@@ -1,17 +1,19 @@
 # Install a CUDA build of PyTorch first if needed (https://pytorch.org/get-started/locally/),
 # otherwise pip pulls the default build as a dependency of mrpro.
+# Tested with torch 2.14.1+cu126. Not pinned, so that pip keeps the build installed for your GPU.
 torch>=2.3.1
 # mrpro branch contraintsop_logit, pinned to a fixed commit
 mrpro @ git+https://github.com/PTB-MR/mrpro.git@c20e37d7444bfa864fa07fffbfeabe17cdf08189
 
-numpy
-scipy
-matplotlib
-einops>=0.7
-zenodo_get>=2.0
+# tested versions (Python 3.11)
+numpy==2.4.6
+scipy==1.17.1
+matplotlib==3.11.2
+einops==0.8.2
+zenodo_get==3.1.0
 
 # notebook
-ipykernel
+ipykernel==7.4.0
 
 # tests
-pytest
+pytest==9.2.0
