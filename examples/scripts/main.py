@@ -35,7 +35,7 @@ N_LINES_OVERLAP = 8  # lines shared by consecutive dynamics (sliding window)
 CSM_SMOOTHING_WIDTH = 15
 
 # acquisition parameter not stored in the k-space header
-TAU = torch.tensor(0.028, dtype=torch.float32)  # inversion pulse -> first dynamic (s), protocol-dependent
+TAU = torch.tensor(0.028, dtype=torch.float32)  # inversion pulse -> first readout (s), protocol-dependent
 
 # reconstruction
 N_ITERATIONS = 4
